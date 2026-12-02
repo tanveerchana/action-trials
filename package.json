@@ -1,0 +1,66 @@
+{
+  "name": "@tanveerchana/action-trials",
+  "version": "0.1.0",
+  "description": "Test AI tool failures against the application state they change.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Tanveer Singh",
+  "repository": "github:tanveerchana/action-trials",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vercel": {
+      "types": "./dist/adapters/vercel.d.ts",
+      "import": "./dist/adapters/vercel.js"
+    }
+  },
+  "bin": {
+    "action-trials": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "demo": "node dist/cli.js demo",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "ai": ">=7.0.187 <8"
+  },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "^22.0.0",
+    "ai": "7.0.187",
+    "typescript": "7.0.2"
+  },
+  "keywords": [
+    "ai",
+    "testing",
+    "tool-calling",
+    "fault-injection",
+    "vercel-ai",
+    "regression"
+  ],
+  "homepage": "https://github.com/tanveerchana/action-trials#readme",
+  "bugs": {
+    "url": "https://github.com/tanveerchana/action-trials/issues"
+  }
+}
