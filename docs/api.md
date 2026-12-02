@@ -57,4 +57,4 @@ Reports are useful evidence about one execution, not cryptographic attestations.
 
 The core runner owns fault scheduling, event recording, check evaluation, and lifecycle cleanup. SDK adapters translate client observations into that event vocabulary. They do not import provider SDK code into the core. The CLI forks an ESM loader to bound a suite's process lifetime, then renders the completed report. This keeps application correctness checks independent of any one model provider.
 
-The current package is ESM-only. Node 22.13+ is required for the built-in SQLite demo. The optional Vercel peer dependency is needed only when running an application or example that imports `ai`.
+The current package is ESM-only. The package requires Node 22.18+ (22.x) or 24.11+ for its source-inspection dependencies and TypeScript stripping. The optional Vercel peer dependency is needed only when running an application or example that imports `ai`.

@@ -6,7 +6,7 @@ For larger features or new adapters, open an issue describing the failure and pr
 
 ## Local checks
 
-Use Node 22.13+ and npm:
+Use Node 22.18+ (22.x) or 24.11+ and npm:
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ node dist/cli.js run examples/invoice.trials.mjs
 node dist/cli.js run examples/vercel.trials.mjs
 ```
 
-Keep changes narrow. Add regression coverage for the actual failure, including a negative control where practical. For adapters, test against the real SDK with its deterministic test model; avoid live API calls and credentials in the default suite. Preserve the core's zero runtime dependency footprint.
+Keep changes narrow. Add regression coverage for the actual failure, including a negative control where practical. For adapters, test against the real SDK with its deterministic test model; avoid live API calls and credentials in the default suite. Keep parser and SDK imports out of the core runner. For inspection rules, distinguish syntax evidence from a reproduced runtime failure. Include shadowed imports, unsupported handlers, and false-positive cases in regression coverage.
 
 TypeScript is strict, imports use `.js` extensions, and Biome owns formatting. Use `npm run format` before submission. Do not commit generated `dist`, local databases, credentials, or customer payloads. Update documentation when an API or execution guarantee changes.
 

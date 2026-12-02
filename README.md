@@ -6,11 +6,57 @@
 
 A tool can commit a write and lose its response. The agent retries. The conversation looks fine; your database now contains two invoices.
 
-Action Trials is a small TypeScript test harness for these integration failures. Wrap your real tool handlers, inject a failure at a chosen invocation, run your application workflow, and assert against its resulting state. It does not add retries, approvals, or deduplication for you.
+Action Trials discovers AI tool integrations in an existing project and checks supported error contracts automatically. It reports what it reproduced and what still needs runtime coverage. For stateful failures such as duplicate invoices, its trial runner can inject faults into real handlers and check the resulting application state.
+
+## Inspect an existing project
+
+No trial file, wrapped handlers, or API key is needed for inspection. From your application directory:
+
+```sh
+npm exec --yes --package=github:tanveerchana/action-trials -- action-trials inspect . --report artifacts/inspection.html
+```
+
+This installs the tool from GitHub and builds it automatically; the package is not on the npm registry yet. It requires Git, npm, and Node **22.18+ (22.x) or 24.11+**. It does not install dependencies into your application.
+
+The inspector discovers Vercel AI SDK `tool()`, `generateText()`, and `streamText()` calls in JavaScript and TypeScript source. It understands named and namespace imports, renamed imports, immutable local aliases, and TypeScript wrappers, while respecting lexical shadowing.
+
+It currently checks one concrete failure contract: **a tool returns an object with `isError: true`, but the SDK reports a successful `tool-result`.** Findings include exact source locations and a suggested next step.
+
+| Result                         | What was established                                                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SDK mismatch reproduced        | A safe, constant-return handler was isolated from source and executed through the project's installed `ai` 7.x SDK with a deterministic test model |
+| Source finding · review needed | An error-shaped return exists in the handler; its reachability or SDK behavior was not reproduced                                                  |
+| Coverage gap                   | A handler, runtime dependency, or application invariant could not be checked automatically                                                         |
+
+The inspector never imports application modules or runs application scripts, migrations, or test commands. Only handlers whose entire executable body is a constant literal return can enter an automatic probe; calls, variable references, accessors, spreads, default parameters, and other statements are excluded. Probes load the project's installed SDK and its test model. No provider API is called by the built-in probe.
+
+Conditional or effectful handlers stay as source findings. A reproduced contract mismatch does not prove that the application's UI shows success or that a production incident occurred. Retry correctness, approval policies, and database invariants still need the runtime trials below. Inspection exit `0` means the supported analysis completed, **not** that the application is correct.
+
+Inspection writes only reports you request. Git ignore rules are respected when Git discovery succeeds; otherwise it walks source files with common dependency, generated, test, and example directories excluded. Symbolic links are excluded. Unsupported syntax, unreadable or oversized files, and discovery limits appear as incomplete inspection. See [inspection details](docs/inspection.md).
+
+To work from source instead:
+
+```sh
+git clone https://github.com/tanveerchana/action-trials.git
+cd action-trials
+npm ci --ignore-scripts
+npm run build
+npm run inspect -- /path/to/your-app --report artifacts/inspection.html
+```
+
+## See an automatic reproduction
+
+This deliberately broken example needs no handwritten trial:
+
+```sh
+npm run inspect -- examples/inspection-app --report artifacts/inspection.html
+```
+
+Expected: one reproduced SDK mismatch and exit `1`. Fix the example handler to throw an error through the SDK's error channel, then inspect again. The finding disappears because inspection reads the changed source; the probe does not contain a hardcoded copy of the bug.
 
 ## See the failure in a minute
 
-Node.js **22.13 or later** is required. The package is not published to npm yet; use the source checkout:
+For the runtime trial demo, use the source checkout:
 
 ```sh
 git clone https://github.com/tanveerchana/action-trials.git
@@ -101,7 +147,7 @@ The credential-free [Vercel example](examples/vercel.trials.mjs) runs the real S
 node dist/cli.js run examples/vercel.trials.mjs
 ```
 
-Integration tests cover `ai@7.0.187`, including a rejected `needsApproval` request resumed through the SDK. The optional peer range allows later 7.x releases, which should be verified in your application. Core usage has no runtime npm dependencies.
+Integration tests cover `ai@7.0.187`, including a rejected `needsApproval` request resumed through the SDK. The optional peer range allows later 7.x releases, which should be verified in your application. The core runner uses Node built-ins; automatic source inspection uses Babel parser and traversal dependencies.
 
 ## What it covers
 
@@ -128,6 +174,7 @@ Traces omit arguments, return payloads, and raw exception messages. Check eviden
 npm ci
 npm run check
 npm run demo -- --report artifacts/demo.html
+node dist/cli.js inspect .
 node dist/cli.js run examples/invoice.trials.mjs
 node dist/cli.js run examples/vercel.trials.mjs
 ```

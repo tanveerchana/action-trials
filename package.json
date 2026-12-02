@@ -1,13 +1,13 @@
 {
   "name": "@tanveerchana/action-trials",
-  "version": "0.1.0",
-  "description": "Test AI tool failures against the application state they change.",
+  "version": "0.2.0",
+  "description": "Inspect AI tool integrations automatically, then test their application side effects.",
   "type": "module",
   "license": "MIT",
   "author": "Tanveer Singh",
   "repository": "github:tanveerchana/action-trials",
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.18.0 || >=24.11.0"
   },
   "exports": {
     ".": {
@@ -17,6 +17,10 @@
     "./vercel": {
       "types": "./dist/adapters/vercel.d.ts",
       "import": "./dist/adapters/vercel.js"
+    },
+    "./inspect": {
+      "types": "./dist/inspect/project.d.ts",
+      "import": "./dist/inspect/project.js"
     }
   },
   "bin": {
@@ -35,7 +39,8 @@
     "test": "node --test test/*.test.mjs",
     "check": "npm run lint && npm run typecheck && npm run build && npm test",
     "demo": "node dist/cli.js demo",
-    "prepack": "npm run build"
+    "inspect": "node dist/cli.js inspect",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "ai": ">=7.0.187 <8"
@@ -62,5 +67,10 @@
   "homepage": "https://github.com/tanveerchana/action-trials#readme",
   "bugs": {
     "url": "https://github.com/tanveerchana/action-trials/issues"
+  },
+  "dependencies": {
+    "@babel/parser": "8.1.3",
+    "@babel/traverse": "8.1.4",
+    "@babel/types": "8.1.3"
   }
 }
