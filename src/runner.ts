@@ -157,10 +157,13 @@ function contextFor(faults: Array<Fault & { applied: number }>): TrialContext {
     },
     approval(callId, approved) {
       validateName(callId, 'Tool call id');
+      if (typeof approved !== 'boolean') throw new TypeError('Approval must be a boolean');
       add({ kind: 'approval', callId, approved });
     },
     observe(callId, outcome) {
       validateName(callId, 'Tool call id');
+      if (outcome !== 'success' && outcome !== 'error')
+        throw new TypeError('Observation must be success or error');
       add({ kind: 'observation', callId, outcome });
     },
     wrap<Args extends unknown[], Result>(name: string, execute: (...args: Args) => Result) {

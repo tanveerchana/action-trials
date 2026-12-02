@@ -400,3 +400,17 @@ test('reused physical call ids cannot hide a missing error observation', async (
   assert.equal(result.status, 'fail');
   assert.match(result.checks[0].actual, /unique toolCallIds/);
 });
+
+test('invalid JavaScript observations cannot turn a tool failure into a pass', async () => {
+  const result = await runScenario(
+    base({
+      async run(t) {
+        await t.wrap('write', (_input, _options) => ({ isError: true }))({}, { toolCallId: 'one' });
+        t.observe('one', 'typo');
+      },
+      checks: [errorsStayErrors()],
+    }),
+  );
+  assert.equal(result.status, 'error');
+  assert.equal(result.checks[0].pass, false);
+});
