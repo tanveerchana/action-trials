@@ -44,6 +44,10 @@ async function main(args: string[]): Promise<number> {
   const command = args.shift();
   if (command !== 'run' && command !== 'demo' && command !== 'inspect')
     throw new Error('Expected inspect, run or demo');
+  if (args.includes('--help')) {
+    process.stdout.write(usage);
+    return 0;
+  }
   const target =
     command === 'inspect'
       ? args[0] && !args[0].startsWith('--')
