@@ -82,12 +82,28 @@ test('a hanging suite process is terminated without a passing report', async () 
   });
 });
 
+test('help works for each command without running it', async () => {
+  for (const args of [
+    ['--help'],
+    ['inspect', '--help'],
+    ['demo', '--help'],
+    ['run', '--help'],
+    ['run', 'missing.mjs', '--help'],
+  ]) {
+    const result = await run(args);
+    assert.equal(result.code, 0, result.stderr);
+    assert.match(result.stdout, /action-trials inspect/);
+    assert.doesNotMatch(result.stderr, /^action-trials:/m);
+  }
+});
+
 test('CLI refuses invalid options and empty suites', async () => {
   for (const args of [
     ['demo', '--timeout-ms', 'NaN'],
     ['demo', '--report', 'x.json'],
     ['run'],
     ['demo', '--typo'],
+    ['unknown', '--help'],
   ]) {
     assert.equal((await run(args)).code, 2);
   }
